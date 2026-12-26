@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripMate — Join Group Invitation</title>
+  <style>
+    :root {
+      --primary: #0a724f;
+      --primary-dark: #07543a;
+      --primary-soft: #e6f4ee;
+      --bg: #f4f8f6;
+      --card: #ffffff;
+      --text: #13221c;
+      --muted: #52665e;
+      --border: #d5e2dc;
+      --error-bg: #fdeceb;
+      --error-fg: #a12c22;
+      --warn-bg: #fff5e5;
+      --warn-fg: #87500c;
+      --ok-bg: #e6f4ee;
+      --ok-fg: #07543a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(10, 114, 79, 0.08);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--primary);
+      margin-bottom: 18px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; line-height: 1.25; }
+    p { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 0 0 14px; }
+    .meta-line { font-size: 13px; color: var(--primary-dark); font-weight: 600; margin-bottom: 10px; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-pill {
+      background: #f2f7f5;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-pill.highlight {
+      background: var(--ok-bg);
+      border-color: #b7dfd0;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-value { font-size: 17px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .stat-pill.highlight .stat-value { color: var(--ok-fg); }
+    .code-box {
+      background: #edf5f1;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      word-break: break-all;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(10, 114, 79, 0.14);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-small {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .notice {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+    .notice-error { background: var(--error-bg); color: var(--error-fg); }
+    .notice-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .notice-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+    .hidden { display: none; }
+    @media (min-width: 720px) {
+      .card { padding: 34px 32px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <div class="logo">TM</div>
+      <span>TripMate</span>
+    </div>
+
+    <section id="loading-section">
+      <h1>Loading invitation…</h1>
+      <p>Checking this invitation code securely with TripMate.</p>
+    </section>
+
+    <section id="valid-section" class="hidden">
+      <h1 id="group-name">Group Invitation</h1>
+      <div class="meta-line" id="admin-name"></div>
+      <p id="group-desc" class="hidden"></p>
+      <p id="trip-dates" class="hidden" style="font-size:13px;"></p>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="stat-label">Members</div>
+          <div class="stat-value" id="member-count">- / 6</div>
+        </div>
+        <div class="stat-pill highlight">
+          <div class="stat-label">Available Slots</div>
+          <div class="stat-value" id="available-slots">-</div>
+        </div>
+      </div>
+
+      <div class="code-box">
+        <span class="code-value" id="invite-code-display"></span>
+        <button type="button" class="btn-small" id="copy-btn">Copy</button>
+      </div>
+      <p id="expiry-text" style="font-size:12px;margin-top:-6px;"></p>
+
+      <form id="join-form">
+        <div class="field">
+          <label for="member-name">Your full name *</label>
+          <input id="member-name" type="text" placeholder="e.g., Sneha Patel" required autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="member-email">Email (optional)</label>
+          <input id="member-email" type="email" placeholder="sneha@example.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="member-phone">Phone number (optional)</label>
+          <input id="member-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" />
+        </div>
+        <div id="join-error" class="notice notice-error hidden" role="alert"></div>
+        <button type="submit" id="join-submit-btn" class="btn btn-primary" style="margin-top:8px;">Join Group</button>
+      </form>
+
+      <div class="divider"></div>
+      <a id="open-app-link" class="btn btn-outline" href="#">Open in TripMate Android App</a>
+    </section>
+
+    <section id="joined-section" class="hidden">
+      <h1 id="joined-title">You joined the group!</h1>
+      <p id="joined-summary"></p>
+      <div class="notice notice-ok" id="joined-details"></div>
+      <div style="margin-top:16px;">
+        <a id="joined-open-app" class="btn btn-primary" href="#">Open in TripMate Android App</a>
+      </div>
+      <p style="font-size:12px;margin-top:6px;">This page never redirects automatically. Your membership is saved on Supabase and immediately visible to the group admin and members when they sync.</p>
+    </section>
+
+    <section id="fallback-section" class="hidden">
+      <h1 id="fallback-title">Invitation ready to open</h1>
+      <p id="fallback-desc"></p>
+      <div class="code-box" id="fallback-code-box">
+        <span class="code-value" id="fallback-code-display"></span>
+        <button type="button" class="btn-small" id="fallback-copy-btn">Copy</button>
+      </div>
+      <a id="fallback-app-link" class="btn btn-primary" href="#">Open in TripMate Android App</a>
+      <div class="notice notice-warn" id="fallback-notice"></div>
+    </section>
+
+    <section id="error-section" class="hidden">
+      <h1 id="error-title">Invalid Invitation Link</h1>
+      <p id="error-reason"></p>
+      <div class="notice notice-error" id="error-hint"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Configure these two public Supabase values when deploying this static page.
+      // Direct table access is revoked in supabase/schema.sql; this page only invokes
+      // SECURITY DEFINER RPC functions (get_invite_preview and join_group_by_invite).
+      var SUPABASE_URL = "REPLACE_WITH_SUPABASE_URL";
+      var SUPABASE_ANON_KEY = "REPLACE_WITH_SUPABASE_ANON_KEY";
+
+      function showOnly(sectionId) {
+        var ids = ["loading-section", "valid-section", "joined-section", "fallback-section", "error-section"];
+        ids.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (id === sectionId) el.classList.remove("hidden");
+          else el.classList.add("hidden");
+        });
+      }
+
+      function setError(title, reason, hint) {
+        document.getElementById("error-title").textContent = title;
+        document.getElementById("error-reason").textContent = reason;
+        document.getElementById("error-hint").textContent = hint;
+        showOnly("error-section");
+      }
+
+      function extractCode() {
+        var params = new URLSearchParams(window.location.search);
+        var rawCode = (params.get("code") || "").trim();
+        if (!rawCode) {
+          var path = window.location.pathname.replace(/\/+$/, "");
+          var marker = "/join/";
+          var idx = path.toLowerCase().indexOf(marker);
+          if (idx !== -1) {
+            rawCode = decodeURIComponent(path.slice(idx + marker.length)).trim();
+          }
+        }
+        return rawCode.toUpperCase();
+      }
+
+      function bindCopy(buttonId, text) {
+        var btn = document.getElementById(buttonId);
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = "Copied!";
+              setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+            });
+          }
+        });
+      }
+
+      function formatDate(millis) {
+        if (!millis) return "";
+        try {
+          return new Date(millis).toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+          });
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isSupabaseConfigured() {
+        return (
+          SUPABASE_URL.indexOf("https://") === 0 &&
+          SUPABASE_URL.indexOf("REPLACE_WITH") === -1 &&
+          SUPABASE_ANON_KEY.length > 10 &&
+          SUPABASE_ANON_KEY.indexOf("REPLACE_WITH") === -1 &&
+          SUPABASE_ANON_KEY.indexOf("sb_secret_") === -1
+        );
+      }
+
+      function callRpc(name, payload) {
+        var url = SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/" + name;
+        var headers = {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY
+        };
+        if (SUPABASE_ANON_KEY.split(".").length === 3) {
+          headers["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+        }
+        return fetch(url, {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify(payload)
+        }).then(function (resp) {
+          return resp.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+            if (!resp.ok) {
+              var pgCode = data && data.code;
+              var rawMsg = (data && (data.message || data.hint || data.details)) || ("Server error (HTTP " + resp.status + ")");
+              if (pgCode === "PGRST202" || pgCode === "PGRST205" || String(rawMsg).toLowerCase().indexOf("schema cache") !== -1) {
+                throw new Error("Supabase database schema is not installed yet. Run supabase/schema.sql in your Supabase SQL Editor.");
+              }
+              throw new Error(rawMsg);
+            }
+            return data;
+          });
+        });
+      }
+
+      var code = extractCode();
+      var deepLink = "tripmate://join/" + encodeURIComponent(code);
+
+      if (!/^TM-[A-Z0-9]{6,8}$/.test(code)) {
+        setError(
+          "Invalid Invitation Link",
+          code
+            ? 'The invitation code "' + code + '" is not a valid TripMate code.'
+            : "This link is missing an invitation code.",
+          "Valid TripMate codes start with TM- followed by 6–8 letters or numbers (for example, TM-AB12CD). Ask the group admin to share a fresh link."
+        );
+        return;
+      }
+
+      if (!isSupabaseConfigured()) {
+        document.getElementById("fallback-title").textContent = "Open invitation in TripMate";
+        document.getElementById("fallback-desc").textContent =
+          "This page has not been connected to your Supabase project yet, so it cannot verify group details in the browser. You can still open the invitation directly in the TripMate Android app.";
+        document.getElementById("fallback-code-display").textContent = code;
+        document.getElementById("fallback-app-link").setAttribute("href", deepLink);
+        document.getElementById("fallback-notice").textContent =
+          "Admin setup: deploy supabase/schema.sql and replace SUPABASE_URL and SUPABASE_ANON_KEY in hosting/join.html to enable desktop & Android browser joining.";
+        bindCopy("fallback-copy-btn", code);
+        showOnly("fallback-section");
+        return;
+      }
+
+      callRpc("get_invite_preview", { p_invite_code: code })
+        .then(function (data) {
+          if (!data || !data.status) {
+            throw new Error("Unexpected response from Supabase.");
+          }
+
+          if (data.status === "NOT_FOUND") {
+            setError(
+              "Invalid Invitation Link",
+              'Invitation code "' + code + '" was not found.',
+              "Check that you copied the complete link or ask the group admin for a new invitation."
+            );
+            return;
+          }
+
+          if (data.status === "DEACTIVATED") {
+            setError(
+              "Invitation Deactivated",
+              'The administrator of "' + (data.group_name || "this group") + '" has deactivated invite code ' + code + ".",
+              "Ask the group administrator to generate a fresh invitation link."
+            );
+            return;
+          }
+
+          if (data.status === "EXPIRED") {
+            var expStr = formatDate(data.expires_at_millis);
+            setError(
+              "Invitation Expired",
+              'This invitation for "' + (data.group_name || "this group") + '"' + (expStr ? " expired on " + expStr : " has expired") + ".",
+              "Ask the group administrator to regenerate an active invitation link."
+            );
+            return;
+          }
+
+          if (data.status === "GROUP_FULL") {
+            setError(
+              "Group is Full",
+              '"' + (data.group_name || "This group") + '" already has ' + data.member_count + "/" + data.max_members + " members.",
+              "TripMate groups support up to 6 members maximum. No additional members can join unless the admin removes a member."
+            );
+            return;
+          }
+
+          if (data.status !== "VALID") {
+            throw new Error("Unknown invitation status: " + data.status);
+          }
+
+          document.getElementById("group-name").textContent = data.group_name || "Group Invitation";
+          document.getElementById("admin-name").textContent = "Admin: " + (data.admin_name || "Group Admin");
+
+          var descEl = document.getElementById("group-desc");
+          if (data.group_description) {
+            descEl.textContent = data.group_description;
+            descEl.classList.remove("hidden");
+          }
+
+          var datesEl = document.getElementById("trip-dates");
+          if (data.trip_date_label) {
+            datesEl.textContent = "Trip dates: " + data.trip_date_label;
+            datesEl.classList.remove("hidden");
+          }
+
+          document.getElementById("member-count").textContent =
+            String(data.member_count) + " / " + String(data.max_members);
+          document.getElementById("available-slots").textContent =
+            String(data.available_slots) + (data.available_slots === 1 ? " slot open" : " slots open");
+          document.getElementById("invite-code-display").textContent = data.invite_code || code;
+          document.getElementById("open-app-link").setAttribute("href", "tripmate://join/" + encodeURIComponent(data.invite_code || code));
+
+          var expLabel = formatDate(data.expires_at_millis);
+          document.getElementById("expiry-text").textContent = expLabel ? "Link expires " + expLabel : "";
+          bindCopy("copy-btn", data.invite_code || code);
+
+          showOnly("valid-section");
+
+          var form = document.getElementById("join-form");
+          var joinErrorEl = document.getElementById("join-error");
+          var submitBtn = document.getElementById("join-submit-btn");
+
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            joinErrorEl.classList.add("hidden");
+
+            var nameVal = document.getElementById("member-name").value.trim();
+            var emailVal = document.getElementById("member-email").value.trim();
+            var phoneVal = document.getElementById("member-phone").value.trim();
+
+            if (!nameVal) {
+              joinErrorEl.textContent = "Please enter your full name to join this group.";
+              joinErrorEl.classList.remove("hidden");
+              return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Joining…";
+
+            callRpc("join_group_by_invite", {
+              p_invite_code: data.invite_code || code,
+              p_display_name: nameVal,
+              p_email: emailVal,
+              p_phone: phoneVal
+            })
+              .then(function (joinRes) {
+                if (joinRes && joinRes.status === "JOINED") {
+                  document.getElementById("joined-title").textContent =
+                    'Welcome to "' + (joinRes.group_name || data.group_name) + '"!';
+                  document.getElementById("joined-summary").textContent =
+                    "You are now a member (" + joinRes.member_count + "/" + joinRes.max_members + " members).";
+                  document.getElementById("joined-details").textContent =
+                    "Joined as " + nameVal + ". The group administrator and other members will see you immediately after refreshing TripMate.";
+                  document.getElementById("joined-open-app").setAttribute("href", "tripmate://join/" + encodeURIComponent(data.invite_code || code));
+                  showOnly("joined-section");
+                } else {
+                  var reason = (joinRes && joinRes.reason) || "Could not join this group. Please check the invitation and try again.";
+                  joinErrorEl.textContent = reason;
+                  joinErrorEl.classList.remove("hidden");
+                }
+              })
+              .catch(function (err) {
+                joinErrorEl.textContent = err.message || "Network error while joining. Please try again.";
+                joinErrorEl.classList.remove("hidden");
+              })
+              .finally(function () {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Join Group";
+              });
+          });
+        })
+        .catch(function (err) {
+          setError(
+            "Unable to Load Invitation",
+            err.message || "Could not reach Supabase to verify this invitation code.",
+            "Check your internet connection and verify Supabase is configured correctly. This page never shows a fake success message."
+          );
+        });
+    })();
+  </script>
+</body>
+</html>

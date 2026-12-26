@@ -1,0 +1,5 @@
+# Cloudflare Pages / Netlify zero-redirect rewrite rules
+/.well-known/assetlinks.json  /.well-known/assetlinks.json  200
+/join/*                       /join.html                    200
+/join                         /join.html                    200
+/                             /join.html                    200
