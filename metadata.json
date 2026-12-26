@@ -1,0 +1,6 @@
+{
+  "name": "TripMate",
+  "description": "Expense-sharing app for trips, roommates, and groups with INR splits, balance simplification, settlements, activity logs, and reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
