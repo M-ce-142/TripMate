@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">TripMate</string>
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_groups">Groups</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_profile">Account</string>
+    <string name="sample_badge">Sample</string>
+    <string name="local_only_badge">Local Only</string>
+    <string name="action_add_expense">Add Expense</string>
+    <string name="action_settle_up">Settle Up</string>
+    <string name="action_new_group">New Group</string>
+</resources>
