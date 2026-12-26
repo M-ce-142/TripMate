@@ -1,36 +1,25 @@
-# TripMate Supabase + Invitation Hosting Setup
+# TripMate iPhone-Ready PWA & Invitation Hosting
 
-## 1. Set Up Supabase (Shared Backend — No Firebase)
+This folder is the **mobile-first TripMate Web App (PWA)** backed by your existing Supabase schema (`../supabase/schema.sql`) — zero schema changes, zero Firebase, zero mandatory login.
 
-1. Create a new project in [Supabase](https://supabase.com/).
-2. Open **SQL Editor** in your Supabase dashboard and execute `/supabase/schema.sql`.
-   - Creates the **6 required tables**: `groups`, `group_members`, `group_invitations`, `expenses`, `expense_splits`, and `settlements`.
-   - Enables default-deny **Row Level Security (RLS)** on all 6 tables (`revoke all ... from anon, authenticated`).
-   - Enforces the strict **6-member group limit** (`CHECK (max_members BETWEEN 2 AND 6)` + `FOR UPDATE` row locks).
-   - Stores only **SHA-256 hashes** of admin and member access tokens inside `SECURITY DEFINER` RPC functions.
-3. In **AI Studio Secrets** (do **not** use `local.properties` or commit `.env`), configure:
-   - `SUPABASE_URL` — e.g. `https://<project-ref>.supabase.co`
-   - `SUPABASE_ANON_KEY` — your project's public `anon` key
-   - `INVITE_WEB_BASE_URL` — (optional) your HTTPS domain serving `hosting/join.html` (e.g. `https://invites.yourdomain.com`)
+## 1. Deploy on Vercel (Recommended)
 
-## 2. Host `/hosting/join.html` for Desktop & Android Browsers
+1. Push/import this repo in **Vercel** and set **Root Directory** to `hosting`.
+2. In **Settings → Environment Variables**, add:
+   - `SUPABASE_URL` — your Supabase project URL (`https://<project-ref>.supabase.co`)
+   - `SUPABASE_ANON_KEY` — your public `anon` / `sb_publishable_*` key (**never** use `service_role` or `sb_secret_*`)
+   - `INVITE_WEB_BASE_URL` — your deployed URL (e.g. `https://tripmate-hosting.vercel.app`)
+3. Vercel automatically runs `node build.mjs` (configured in `vercel.json`) to generate `config.js` from those environment variables and serves all routes (`/`, `/create`, `/join`, `/join/TM-XXXXXX`, `/group/:id`, `/group/:id/summary`, `/settings`) with zero-redirect `200` rewrites.
 
-1. Open `/hosting/join.html` and replace:
-   - `REPLACE_WITH_SUPABASE_URL` with your `SUPABASE_URL`
-   - `REPLACE_WITH_SUPABASE_ANON_KEY` with your public `SUPABASE_ANON_KEY`
-2. Deploy `/hosting` to any HTTPS static host (Cloudflare Pages, Netlify, Vercel, or Nginx/Caddy) with a **200 rewrite** (never a `301`/`302` redirect) from `/join/*` to `/join.html`.
-3. Opening `https://<your-domain>/join/TM-XXXXXX` on either **desktop browser** or **Android Chrome**:
-   - Calls `get_invite_preview` on Supabase to show group name, admin name, member count, available slots (out of 6), and expiry.
-   - Lets invited users enter their name (+ optional email/phone) and join directly via `join_group_by_invite`.
-   - Displays clear error messages for invalid, expired, deactivated, full-group, duplicate, or network failures — **never** a fake success message and **never** auto-redirects.
-   - Includes an **Open in TripMate Android App** button (`tripmate://join/TM-XXXXXX`).
+## 2. Install on iPhone (Safari → Add to Home Screen)
 
-## 3. Optional Android App Links (`/.well-known/assetlinks.json`)
+1. Open your deployed URL in **Safari** on iPhone.
+2. Tap **Share** → **Add to Home Screen** → **Add**.
+3. TripMate launches full-screen as a standalone app with custom icons, offline app-shell caching (`sw.js`), dark mode, and persistent `localStorage` group tokens.
 
-1. Replace `REPLACE_WITH_YOUR_RELEASE_OR_DEBUG_SHA256_FINGERPRINT` in `/hosting/.well-known/assetlinks.json` with your APK signing SHA-256 fingerprint (`keytool -list -v -keystore <your.keystore>`).
-2. Serve it at `https://<your-domain>/.well-known/assetlinks.json` with `HTTP 200` and `Content-Type: application/json` (exempt from redirects).
-3. Set `INVITE_WEB_BASE_URL=https://<your-domain>` in AI Studio Secrets.
+## 3. Runtime Features Included
 
-## 4. Prior Root Cause: `ERR_TOO_MANY_REDIRECTS` on `https://tripmate.app/join/TN`
-
-Live HTTP checks performed on `2026-12-24` showed Cloudflare returning `HTTP/2 301` self-redirects on every path of `tripmate.app` (`/`, `/join/TN`, `/.well-known/assetlinks.json`, and `www.tripmate.app/join/TN`). The TripMate Android app itself does **not** emit redirects and no longer hardcodes `tripmate.app`. Set `INVITE_WEB_BASE_URL` only to a domain you control that serves `HTTP 200` on `/join/*`.
+- **All 13 existing Supabase RPCs**: `create_group_with_invite`, `get_invite_preview`, `join_group_by_invite`, `regenerate_group_invite`, `deactivate_group_invite`, `remove_group_member`, `add_group_member_direct`, `update_group_settings`, `delete_group_remote`, `sync_pull_group`, `upsert_group_expense`, `delete_group_expense`, `record_group_settlement`.
+- **Spending Summary**: Animated interactive SVG donut chart using each member's `avatar_color_hex`, tap-to-highlight breakdown list, and bottom `"All time"` / Month filter pill bar.
+- **Native-parity splits & debt simplification**: Equal, Selected, Exact ₹, and Percent % splits with deterministic remainder handling and greedy minimum-transfer settlements.
+- **Optional Android App Links**: Place your signing SHA-256 fingerprint in `.well-known/assetlinks.json`.

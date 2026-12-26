@@ -1,17 +1,45 @@
 {
+  "buildCommand": "node build.mjs",
+  "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
     {
       "source": "/.well-known/assetlinks.json",
       "headers": [
-        { "key": "Content-Type", "value": "application/json" }
+        { "key": "Content-Type", "value": "application/json" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Service-Worker-Allowed", "value": "/" },
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/config.js",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/join/:code*", "destination": "/join.html" },
-    { "source": "/join", "destination": "/join.html" },
-    { "source": "/", "destination": "/join.html" }
+    { "source": "/join/:code*", "destination": "/index.html" },
+    { "source": "/join", "destination": "/index.html" },
+    { "source": "/group/:id*", "destination": "/index.html" },
+    { "source": "/create", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" },
+    { "source": "/", "destination": "/index.html" }
   ]
 }

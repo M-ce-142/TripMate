@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#0A724F" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0C1511" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="Split trip, home, and event expenses with friends across Android and iPhone with instant invite links and interactive spending summaries." />
+
+  <!-- iPhone / iPad Standalone Web App (Add to Home Screen) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TripMate" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+
+  <title>TripMate — Group Expenses &amp; Invites</title>
+
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("tripmate_theme") || "system";
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell" aria-live="polite">
+    <div class="boot-screen">
+      <div class="boot-logo">
+        <img src="/icons/icon.svg" alt="TripMate" width="72" height="72" />
+      </div>
+      <div class="boot-title">TripMate</div>
+      <div class="spinner" aria-label="Loading"></div>
+    </div>
+  </div>
+
+  <div id="modal-root" class="modal-root" aria-hidden="true"></div>
+  <div id="toast-root" class="toast-root" aria-live="assertive" aria-atomic="true"></div>
+
+  <noscript>
+    <div style="padding:24px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;">
+      <h2>TripMate requires JavaScript</h2>
+      <p>Please enable JavaScript in your browser to view groups, expenses, and invitations.</p>
+    </div>
+  </noscript>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

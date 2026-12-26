@@ -1,0 +1,10 @@
+{
+  "name": "tripmate-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile-first iPhone-ready TripMate PWA backed by the existing Supabase RPC schema.",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
